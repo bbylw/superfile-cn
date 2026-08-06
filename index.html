@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>superfile — 现代化的终端文件管理器</title>
+<meta name="description" content="superfile 是一款由社区支持的现代化终端文件管理器，支持 Linux、macOS 与 Windows，提供主题、插件与丰富快捷键。">
+<link rel="icon" type="image/svg+xml" href="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/website/src/assets/superfile-night.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============ 设计变量 ============ */
+:root{
+  --bg:        #0b0e12;
+  --bg-soft:   #0f1319;
+  --panel:     #121821;
+  --panel-2:   #161d28;
+  --border:    #212b38;
+  --border-hi: #2e3c4e;
+  --text:      #d9e2ea;
+  --muted:     #8b98a7;
+  --dim:       #5c6875;
+  --green:     #46d68c;
+  --green-dim: rgba(70,214,140,.12);
+  --cyan:      #58c7dc;
+  --amber:     #e2b76b;
+  --red:       #e06c75;
+  --mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+  --sans: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --ease: cubic-bezier(.16,1,.3,1);
+  --nav-h: 64px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  line-height:1.7;
+  overflow-x:hidden;
+}
+::selection{background:rgba(70,214,140,.28)}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%}
+[hidden]{display:none !important}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
+section{scroll-margin-top:calc(var(--nav-h) + 24px)}
+
+/* 背景网格 + 氛围 */
+.bg-fx{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(900px 480px at 82% -10%, rgba(70,214,140,.07), transparent 60%),
+    radial-gradient(700px 420px at 8% 22%, rgba(88,199,220,.055), transparent 60%),
+    var(--bg);
+}
+.bg-grid{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:
+    linear-gradient(rgba(120,140,160,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,140,160,.045) 1px, transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 90%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 90%);
+}
+
+/* ============ 导航 ============ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav-h);
+  background:rgba(11,14,18,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{
+  max-width:1200px;margin:0 auto;height:100%;padding:0 24px;
+  display:flex;align-items:center;gap:28px;
+}
+.logo{
+  font-family:var(--mono);font-weight:700;font-size:17px;color:var(--text);
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+}
+.logo:hover{text-decoration:none}
+.logo-img{height:26px;width:auto;display:block}
+.logo .prompt{color:var(--green)}
+.logo .cursor{
+  display:inline-block;width:8px;height:17px;background:var(--green);
+  animation:blink 1.1s steps(2) infinite;vertical-align:-2px;
+}
+@keyframes blink{50%{opacity:0}}
+.nav-links{display:flex;gap:4px;margin-left:auto;list-style:none}
+.nav-links a{
+  font-family:var(--mono);font-size:13px;color:var(--muted);
+  padding:7px 12px;border-radius:8px;transition:color .2s,background .2s;white-space:nowrap;
+}
+.nav-links a:hover{color:var(--text);background:rgba(255,255,255,.045);text-decoration:none}
+.nav-links a.active{color:var(--green);background:var(--green-dim)}
+.nav-gh{
+  font-family:var(--mono);font-size:13px;color:var(--text);
+  border:1px solid var(--border-hi);border-radius:9px;padding:7px 14px;
+  display:inline-flex;align-items:center;gap:8px;transition:.2s;white-space:nowrap;
+}
+.nav-gh:hover{border-color:var(--green);color:var(--green);text-decoration:none}
+.nav-gh svg{width:16px;height:16px;fill:currentColor}
+.burger{
+  display:none;margin-left:auto;background:none;border:1px solid var(--border-hi);
+  border-radius:8px;width:40px;height:36px;cursor:pointer;position:relative;
+}
+.burger span{
+  position:absolute;left:10px;right:10px;height:2px;background:var(--text);
+  transition:.25s var(--ease);
+}
+.burger span:nth-child(1){top:12px}.burger span:nth-child(2){top:17px}.burger span:nth-child(3){top:22px}
+.burger.open span:nth-child(1){top:17px;transform:rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){top:17px;transform:rotate(-45deg)}
+
+/* ============ 布局通用 ============ */
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.sec{padding:88px 0}
+.sec-head{margin-bottom:44px;max-width:760px}
+.sec-tag{
+  font-family:var(--mono);font-size:13px;color:var(--green);letter-spacing:.14em;
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;
+}
+.sec-tag::before{content:'';width:26px;height:1px;background:var(--green);opacity:.7}
+.sec-title{
+  font-size:clamp(26px,3.6vw,38px);font-weight:900;letter-spacing:-.02em;line-height:1.25;
+}
+.sec-desc{color:var(--muted);margin-top:12px;font-size:15.5px}
+
+/* 滚动显现 */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important}
+}
+
+/* ============ Hero ============ */
+.hero{
+  padding:calc(var(--nav-h) + 72px) 0 0;
+}
+.hero-grid{
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+  gap:56px;align-items:center;
+}
+.hero-kicker{
+  font-family:var(--mono);font-size:13px;color:var(--cyan);
+  display:inline-flex;align-items:center;gap:10px;
+  border:1px solid var(--border);border-radius:999px;padding:6px 14px;
+  background:rgba(88,199,220,.06);margin-bottom:26px;
+}
+.hero-kicker .dot{
+  width:7px;height:7px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 0 0 rgba(70,214,140,.5);animation:pulse 2.2s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(70,214,140,.45)}
+  70%{box-shadow:0 0 0 9px rgba(70,214,140,0)}
+  100%{box-shadow:0 0 0 0 rgba(70,214,140,0)}
+}
+.hero h1{
+  font-family:var(--mono);font-weight:700;letter-spacing:-.03em;
+  font-size:clamp(44px,6.4vw,76px);line-height:1.04;color:var(--text);
+}
+.hero h1 .acc{color:var(--green)}
+.hero-logo img{width:min(360px,100%);height:auto;display:block}
+.hero-sub{
+  margin-top:20px;font-size:clamp(16px,2vw,19px);font-weight:500;color:var(--text);
+}
+.hero-desc{margin-top:12px;color:var(--muted);font-size:15px;max-width:52ch}
+.hero-cmd{
+  margin-top:30px;display:flex;align-items:stretch;max-width:560px;
+  border:1px solid var(--border-hi);border-radius:12px;overflow:hidden;
+  background:var(--panel);
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.6);
+}
+.hero-cmd .prefix{
+  display:flex;align-items:center;padding:0 0 0 16px;
+  font-family:var(--mono);color:var(--green);font-size:14px;user-select:none;
+}
+.hero-cmd code{
+  flex:1;font-family:var(--mono);font-size:13px;padding:15px 12px;color:var(--text);
+  overflow-x:auto;white-space:nowrap;scrollbar-width:none;
+}
+.hero-cmd code::-webkit-scrollbar{display:none}
+.copy-btn{
+  font-family:var(--mono);font-size:12px;border:none;cursor:pointer;
+  background:var(--panel-2);color:var(--muted);padding:0 18px;
+  border-left:1px solid var(--border);transition:.2s;display:flex;align-items:center;gap:7px;
+}
+.copy-btn:hover{color:var(--green);background:var(--green-dim)}
+.copy-btn.done{color:var(--green)}
+.copy-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.hero-links{margin-top:22px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{
+  font-family:var(--mono);font-size:14px;padding:12px 22px;border-radius:10px;
+  display:inline-flex;align-items:center;gap:8px;transition:.2s var(--ease);border:1px solid transparent;
+}
+.btn-primary{background:var(--green);color:#08130d;font-weight:700}
+.btn-primary:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 10px 26px -10px rgba(70,214,140,.55)}
+.btn-primary:active{transform:scale(.98)}
+.btn-ghost{border-color:var(--border-hi);color:var(--text)}
+.btn-ghost:hover{border-color:var(--green);color:var(--green);text-decoration:none;transform:translateY(-2px)}
+.btn-ghost:active{transform:scale(.98)}
+
+/* 徽章 */
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;align-items:center}
+.badge{display:inline-flex;align-items:center}
+.badge:hover{text-decoration:none}
+.badge img{height:20px;width:auto;border-radius:3px;display:block}
+.badge-pill{
+  font-family:var(--mono);font-size:11.5px;color:var(--muted);
+  border:1px solid var(--border);border-radius:7px;padding:5px 10px;
+  display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.015);
+  transition:.2s;
+}
+.badge:hover .badge-pill{border-color:var(--border-hi);color:var(--text);text-decoration:none}
+.badge-pill b{color:var(--text);font-weight:500}
+.badge-pill .b-dot{width:7px;height:7px;border-radius:2px}
+
+/* 终端窗口 */
+.term{
+  border:1px solid var(--border-hi);border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,#10151d,#0d1117);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.02) inset;
+  transform:rotate(.6deg);
+}
+.term-bar{
+  display:flex;align-items:center;gap:8px;padding:12px 16px;
+  background:var(--panel);border-bottom:1px solid var(--border);
+}
+.term-bar i{width:11px;height:11px;border-radius:50%}
+.term-bar i:nth-child(1){background:#e06c75}
+.term-bar i:nth-child(2){background:#e2b76b}
+.term-bar i:nth-child(3){background:#46d68c}
+.term-bar span{
+  font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:10px;
+}
+.term-body{
+  font-family:var(--mono);font-size:13px;line-height:1.85;
+  padding:20px 20px 26px;min-height:340px;color:var(--text);
+}
+.term-body .p{color:var(--green)}
+.term-body .c{color:var(--cyan)}
+.term-body .a{color:var(--amber)}
+.term-body .d{color:var(--dim)}
+.term-body .ok{color:var(--green)}
+.tcaret{
+  display:inline-block;width:8px;height:15px;background:var(--text);
+  vertical-align:-2px;animation:blink 1s steps(2) infinite;
+}
+.shot-wrap{padding:14px}
+.shot-img{width:100%;border-radius:8px;display:block}
+
+/* 跑马灯 */
+.ticker{
+  margin-top:72px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  overflow:hidden;background:rgba(255,255,255,.012);
+}
+.ticker-track{
+  display:flex;gap:0;width:max-content;animation:ticker 30s linear infinite;
+}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes ticker{to{transform:translateX(-50%)}}
+.ticker span{
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.22em;color:var(--dim);
+  padding:13px 0;white-space:nowrap;
+}
+.ticker span::after{content:'◆';color:var(--green);margin:0 26px;font-size:9px;opacity:.7}
+
+/* ============ 演示 ============ */
+.demo-frame{
+  border:1px solid var(--border-hi);border-radius:14px;overflow:hidden;
+  background:var(--panel);box-shadow:0 30px 60px -28px rgba(0,0,0,.65);
+}
+.demo-frame .term-bar span{margin-left:8px}
+.demo-media{padding:18px;background:radial-gradient(600px 300px at 50% 0%,rgba(70,214,140,.05),transparent)}
+.demo-media img{border-radius:8px;display:block;width:100%}
+.demo-cap{
+  font-family:var(--mono);font-size:12.5px;color:var(--dim);margin-top:14px;
+  display:flex;gap:10px;align-items:center;
+}
+.demo-cap::before{content:'▲';color:var(--green);font-size:9px}
+
+/* ============ 代码块 ============ */
+.code{
+  border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--panel);
+}
+.code-bar{
+  display:flex;align-items:center;padding:9px 14px;background:var(--panel-2);
+  border-bottom:1px solid var(--border);gap:10px;
+}
+.code-bar .lang{
+  font-family:var(--mono);font-size:11.5px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;
+}
+.code-bar .copy{
+  margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--muted);
+  background:none;border:1px solid var(--border-hi);border-radius:7px;
+  padding:4px 11px;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:6px;
+}
+.code-bar .copy:hover{color:var(--green);border-color:var(--green)}
+.code-bar .copy.done{color:var(--green);border-color:var(--green)}
+.code-bar .copy svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2}
+.code pre{
+  padding:18px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.8;color:var(--text);
+}
+.code pre::-webkit-scrollbar{height:8px}
+.code pre::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:4px}
+.code .cm{color:var(--dim)}
+.code .str{color:var(--amber)}
+.code .fn{color:var(--cyan)}
+
+/* ============ 安装选项卡 ============ */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.tab{
+  font-family:var(--mono);font-size:13.5px;color:var(--muted);cursor:pointer;
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  padding:10px 18px;transition:.2s var(--ease);display:inline-flex;align-items:center;gap:9px;
+}
+.tab .os{font-size:15px;line-height:1}
+.tab:hover{color:var(--text);border-color:var(--border-hi);text-decoration:none}
+.tab:active{transform:scale(.97)}
+.tab.active{
+  color:var(--green);border-color:rgba(70,214,140,.5);background:var(--green-dim);
+}
+.tab-panel{display:none;animation:fadeup .45s var(--ease)}
+.tab-panel.active{display:block}
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.subtabs{display:flex;gap:6px;margin:26px 0 14px;flex-wrap:wrap}
+.subtab{
+  font-family:var(--mono);font-size:12.5px;color:var(--muted);cursor:pointer;
+  background:none;border:none;border-bottom:2px solid transparent;padding:7px 4px;transition:.2s;
+}
+.subtab:hover{color:var(--text)}
+.subtab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.note{
+  font-size:13.5px;color:var(--muted);margin-top:14px;display:flex;gap:9px;align-items:baseline;
+}
+.note::before{content:'›';color:var(--green);font-family:var(--mono);flex:none}
+.install-more{
+  margin-top:30px;border:1px dashed var(--border-hi);border-radius:12px;
+  padding:22px 26px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  background:rgba(255,255,255,.012);
+}
+.install-more p{color:var(--muted);font-size:14.5px}
+
+/* ============ 构建 ============ */
+.build-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:36px;align-items:start}
+.req-card{
+  border:1px solid var(--border);border-radius:14px;background:var(--panel);
+  padding:28px;position:sticky;top:calc(var(--nav-h) + 28px);
+}
+.req-card h4{
+  font-family:var(--mono);font-size:13px;color:var(--cyan);letter-spacing:.14em;margin-bottom:18px;
+}
+.req-item{
+  display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--border);
+}
+.req-item:first-of-type{border-top:none}
+.req-ico{
+  width:42px;height:42px;flex:none;border-radius:10px;background:var(--green-dim);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:700;color:var(--green);font-size:15px;
+}
+.req-item b{font-size:15px;display:block}
+.req-item small{color:var(--muted);font-size:12.5px}
+.steps{display:flex;flex-direction:column;gap:18px}
+.step{display:flex;gap:18px}
+.step-no{
+  font-family:var(--mono);font-size:13px;color:var(--green);flex:none;
+  width:34px;height:34px;border:1px solid rgba(70,214,140,.4);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;background:var(--green-dim);margin-top:2px;
+}
+.step-body{flex:1;min-width:0}
+.step-body p{font-size:14.5px;color:var(--muted);margin-bottom:10px}
+.step-body p b{color:var(--text)}
+
+/* ============ 启动 ============ */
+.launch{
+  border:1px solid var(--border-hi);border-radius:18px;overflow:hidden;
+  background:
+    radial-gradient(700px 300px at 50% -20%, rgba(70,214,140,.12), transparent 70%),
+    var(--panel);
+  padding:64px 32px;text-align:center;position:relative;
+}
+.launch .big{
+  font-family:var(--mono);font-size:clamp(46px,8vw,86px);font-weight:700;color:var(--text);
+  letter-spacing:-.02em;display:inline-flex;align-items:center;gap:.25em;
+}
+.launch .big .p{color:var(--green)}
+.launch .big .caret{
+  width:.5em;height:.9em;background:var(--green);animation:blink 1.1s steps(2) infinite;
+}
+.launch p{color:var(--muted);margin-top:16px;font-size:15.5px}
+.launch .code{max-width:340px;margin:30px auto 0;text-align:left}
+
+/* 支持系统 */
+.sys-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:38px}
+.sys{
+  border:1px solid var(--border);border-radius:14px;padding:26px 24px;background:var(--panel);
+  transition:.25s var(--ease);position:relative;overflow:hidden;
+}
+.sys:hover{transform:translateY(-4px);border-color:var(--border-hi)}
+.sys .os-name{font-family:var(--mono);font-size:18px;font-weight:700;display:flex;align-items:center;gap:12px}
+.sys .st{
+  font-family:var(--mono);font-size:11.5px;margin-top:12px;display:inline-block;
+  padding:4px 11px;border-radius:999px;
+}
+.sys.ok .st{color:var(--green);background:var(--green-dim)}
+.sys.warn .st{color:var(--amber);background:rgba(226,183,107,.12)}
+.sys.warn{border-style:dashed}
+.sys .glyph{font-size:22px;opacity:.9}
+
+/* ============ 资源卡片（教程/插件/主题/快捷键/说明/排查） ============ */
+.res-grid{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:16px;
+}
+.res{
+  border:1px solid var(--border);border-radius:16px;padding:28px;background:var(--panel);
+  display:flex;flex-direction:column;gap:12px;transition:.25s var(--ease);position:relative;overflow:hidden;
+}
+.res::after{
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:.3s;
+  background:radial-gradient(340px 200px at var(--mx,50%) var(--my,0%), rgba(70,214,140,.08), transparent 70%);
+}
+.res:hover{transform:translateY(-4px);border-color:var(--border-hi)}
+.res:hover::after{opacity:1}
+.res:hover{text-decoration:none}
+.res .idx{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.res h3{font-size:19px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:10px}
+.res h3 .glyph{font-family:var(--mono);font-size:16px;color:var(--green)}
+.res p{color:var(--muted);font-size:14px;flex:1}
+.res .go{
+  font-family:var(--mono);font-size:13px;color:var(--green);display:inline-flex;gap:8px;align-items:center;
+}
+.res .go i{font-style:normal;transition:transform .25s var(--ease)}
+.res:hover .go i{transform:translateX(5px)}
+.res.w3{grid-column:span 3}
+.res.w2{grid-column:span 2}
+.res.w4{grid-column:span 4}
+.warn-box{
+  margin-top:16px;border:1px solid rgba(226,183,107,.35);border-radius:14px;
+  background:rgba(226,183,107,.07);padding:20px 24px;display:flex;gap:14px;
+}
+.warn-box .w-ico{
+  flex:none;width:30px;height:30px;border-radius:8px;background:rgba(226,183,107,.16);
+  color:var(--amber);font-family:var(--mono);font-weight:700;
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+}
+.warn-box p{font-size:14px;color:var(--text)}
+.warn-box small{display:block;color:var(--muted);margin-top:4px;font-size:13px}
+
+/* ============ 卸载 ============ */
+.un-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* ============ 页脚 ============ */
+footer{
+  border-top:1px solid var(--border);margin-top:100px;
+  background:linear-gradient(180deg,transparent,rgba(70,214,140,.03));
+}
+.foot-bar{
+  border-top:none;margin-top:0;
+}
+.foot-inner{
+  max-width:1200px;margin:0 auto;padding:22px 24px;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:12.5px;color:var(--dim);
+}
+.foot-inner .right{margin-left:auto;display:flex;gap:18px}
+.foot-inner a{color:var(--muted)}
+.foot-inner a:hover{color:var(--green)}
+
+/* ============ 响应式 ============ */
+@media (max-width: 1020px){
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .term{transform:none}
+  .build-grid{grid-template-columns:1fr}
+  .req-card{position:static}
+  .res-grid{grid-template-columns:repeat(2,1fr)}
+  .res.w2,.res.w3,.res.w4{grid-column:span 1}
+  .un-grid{grid-template-columns:1fr}
+}
+@media (max-width: 860px){
+  .nav-links{
+    position:fixed;top:var(--nav-h);left:0;right:0;
+    flex-direction:column;gap:2px;padding:14px 20px 20px;
+    background:rgba(11,14,18,.97);border-bottom:1px solid var(--border);
+    transform:translateY(-8px);opacity:0;pointer-events:none;transition:.25s var(--ease);
+  }
+  .nav-links.open{transform:none;opacity:1;pointer-events:auto}
+  .nav-links a{display:block;padding:12px 14px;font-size:14px}
+  .burger{display:block}
+  .nav-gh{display:none}
+}
+@media (max-width: 640px){
+  .sec{padding:64px 0}
+  .sys-row{grid-template-columns:1fr}
+  .res-grid{grid-template-columns:1fr}
+  .hero-cmd{flex-wrap:wrap}
+  .hero-cmd code{padding:13px 10px}
+  .copy-btn{padding:11px 16px;border-left:none;border-top:1px solid var(--border);justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-fx" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<!-- ================= 导航 ================= -->
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#top">
+      <img class="logo-img" data-fb src="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/website/src/assets/superfile-night.svg" alt="superfile">
+      <span class="fb" hidden><span class="prompt">~$</span> superfile<span class="cursor" aria-hidden="true"></span></span>
+    </a>
+    <nav aria-label="主导航">
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#demo">演示</a></li>
+        <li><a href="#install">安装</a></li>
+        <li><a href="#build">构建</a></li>
+        <li><a href="#launch">启动</a></li>
+        <li><a href="#resources">资源</a></li>
+        <li><a href="#uninstall">卸载</a></li>
+      </ul>
+    </nav>
+    <a class="nav-gh" href="https://github.com/yorukot/superfile" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+    <button class="burger" id="burger" aria-label="打开菜单" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= Hero ================= -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="reveal">
+        <span class="hero-kicker"><span class="dot" aria-hidden="true"></span>由社区支持的开源项目</span>
+        <h1 class="hero-logo">
+          <img data-fb src="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/website/src/assets/superfile-night.svg" alt="superfile">
+          <span class="fb" hidden>super<span class="acc">file</span></span>
+        </h1>
+        <p class="hero-sub">现代化的终端文件管理器</p>
+        <p class="hero-desc">
+          一款颜值与实力并存的终端文件管理器。支持 Linux、macOS 与 Windows，
+          提供主题定制、插件扩展与丰富的快捷键，让文件操作在指尖流畅如飞。
+        </p>
+
+        <div class="hero-cmd">
+          <span class="prefix" aria-hidden="true">$</span>
+          <code id="heroCmd">spf</code>
+          <button class="copy-btn" data-copy="spf" aria-label="复制命令">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>复制</span>
+          </button>
+        </div>
+
+        <div class="hero-links">
+          <a class="btn btn-primary" href="#install">立即安装 ↓</a>
+          <a class="btn btn-ghost" href="https://github.com/yorukot/superfile" target="_blank" rel="noopener">查看源码</a>
+        </div>
+
+        <div class="badges" aria-label="项目徽章">
+          <a class="badge" href="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/LICENSE" target="_blank" rel="noopener">
+            <img data-fb src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License MIT">
+            <span class="fb badge-pill" hidden><span class="b-dot" style="background:var(--cyan)"></span>License <b>MIT</b></span>
+          </a>
+          <a class="badge" href="https://discord.gg/YYtJ23Du7B" target="_blank" rel="noopener">
+            <img data-fb src="https://img.shields.io/discord/1338415256875307110?label=discord&logo=discord&logoColor=white" alt="Discord 社区">
+            <span class="fb badge-pill" hidden><span class="b-dot" style="background:#7289da"></span>Discord <b>社区</b></span>
+          </a>
+          <a class="badge" href="https://github.com/yorukot/superfile/releases/latest" target="_blank" rel="noopener">
+            <img data-fb src="https://img.shields.io/github/v/release/yorukot/superfile.svg?style=flat-square" alt="最新发布版本">
+            <span class="fb badge-pill" hidden><span class="b-dot" style="background:var(--green)"></span>Release <b>最新版</b></span>
+          </a>
+          <span class="badge">
+            <img data-fb src="https://img.shields.io/homebrew/installs/dy/superfile?label=Homebrew" alt="Homebrew 下载量">
+            <span class="fb badge-pill" hidden><span class="b-dot" style="background:var(--amber)"></span>Homebrew <b>热门下载</b></span>
+          </span>
+          <span class="badge">
+            <img data-fb src="https://img.shields.io/github/downloads/yorukot/superfile/total?label=GitHub%20downloads%20assets%2Freleases" alt="GitHub 下载量">
+            <span class="fb badge-pill" hidden><span class="b-dot" style="background:var(--red)"></span>GitHub <b>海量下载</b></span>
+          </span>
+          <a class="badge" href="https://www.coderabbit.ai/" target="_blank" rel="noopener">
+            <img data-fb src="https://img.shields.io/coderabbit/prs/github/yorukot/superfile?utm_source=oss&amp;utm_medium=github&amp;utm_campaign=yorukot%2Fsuperfile&amp;labelColor=171717&amp;color=FF570A&amp;&amp;label=CodeRabbit+Reviews" alt="CodeRabbit PR Reviews">
+            <span class="fb badge-pill" hidden><span class="b-dot" style="background:#FF570A"></span>CodeRabbit <b>Reviews</b></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="reveal" style="transition-delay:.12s">
+        <div class="term" aria-label="superfile 产品预览">
+          <div class="term-bar">
+            <i></i><i></i><i></i>
+            <span>superfile · 产品预览</span>
+          </div>
+          <div class="shot-wrap">
+            <img class="shot-img" data-fb src="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/website/src/assets/demo.png" alt="superfile 终端界面截图">
+            <div class="term-body" id="termBody" hidden></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>TERMINAL FILE MANAGER</span><span>跨平台支持</span><span>主题定制</span><span>插件扩展</span><span>VIM 快捷键</span><span>MIT 开源协议</span><span>GO 语言构建</span><span>社区驱动</span>
+      <span>TERMINAL FILE MANAGER</span><span>跨平台支持</span><span>主题定制</span><span>插件扩展</span><span>VIM 快捷键</span><span>MIT 开源协议</span><span>GO 语言构建</span><span>社区驱动</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 演示 ================= -->
+<section class="sec" id="demo">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-tag">01 / DEMO</div>
+      <h2 class="sec-title">演示</h2>
+      <p class="sec-desc">执行常用操作 —— 浏览、复制、移动、删除，一切都在终端中优雅完成。</p>
+    </div>
+    <div class="demo-frame reveal">
+      <div class="term-bar">
+        <i></i><i></i><i></i>
+        <span>superfile — 常用操作演示</span>
+      </div>
+      <div class="demo-media">
+        <img src="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/asset/readme/demo.gif" alt="superfile 执行常用操作的动态演示" loading="lazy">
+      </div>
+    </div>
+    <p class="demo-cap reveal">实际运行效果：在终端中高效管理你的文件与目录</p>
+  </div>
+</section>
+
+<!-- ================= 安装 ================= -->
+<section class="sec" id="install">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-tag">02 / INSTALL</div>
+      <h2 class="sec-title">安装</h2>
+      <p class="sec-desc">一条命令即可完成安装，选择适合你系统的方式。</p>
+    </div>
+
+    <div class="tabs reveal" role="tablist" aria-label="安装平台选择">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="unix"><span class="os" aria-hidden="true">▣</span>macOS 和 Linux</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="win"><span class="os" aria-hidden="true">⊞</span>Windows</button>
+    </div>
+
+    <!-- macOS / Linux -->
+    <div class="tab-panel active reveal" id="tab-unix" role="tabpanel">
+      <div class="code">
+        <div class="code-bar">
+          <span class="lang">bash</span>
+          <button class="copy" data-copy='bash -c "$(curl -sLo- https://superfile.dev/install.sh)"'>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>复制</span>
+          </button>
+        </div>
+        <pre><code>bash -c <span class="str">"$(curl -sLo- https://superfile.dev/install.sh)"</span></code></pre>
+      </div>
+      <p class="note">如果你想查看脚本内容，请参见
+        <a href="https://github.com/yorukot/superfile/blob/main/website/public/install.sh" target="_blank" rel="noopener">install.sh</a>
+      </p>
+    </div>
+
+    <!-- Windows -->
+    <div class="tab-panel" id="tab-win" role="tabpanel">
+      <div class="subtabs" role="tablist" aria-label="Windows 安装方式">
+        <button class="subtab active" data-subtab="ps">Powershell</button>
+        <button class="subtab" data-subtab="winget">Winget</button>
+        <button class="subtab" data-subtab="scoop">Scoop</button>
+      </div>
+
+      <div class="subpanel" id="sub-ps">
+        <div class="code">
+          <div class="code-bar">
+            <span class="lang">powershell</span>
+            <button class="copy" data-copy="powershell -ExecutionPolicy Bypass -Command &quot;Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://superfile.dev/install.ps1'))&quot;">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>复制</span>
+            </button>
+          </div>
+          <pre><code>powershell -ExecutionPolicy Bypass -Command <span class="str">"Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://superfile.dev/install.ps1'))"</span></code></pre>
+        </div>
+        <p class="note">如果你想查看脚本内容，请参见
+          <a href="https://github.com/yorukot/superfile/blob/main/website/public/install.ps1" target="_blank" rel="noopener">install.ps1</a>
+        </p>
+      </div>
+
+      <div class="subpanel" id="sub-winget" hidden>
+        <div class="code">
+          <div class="code-bar">
+            <span class="lang">powershell · <a href="https://winget.run/" target="_blank" rel="noopener" style="color:var(--dim)">winget.run</a></span>
+            <button class="copy" data-copy="winget install --id yorukot.superfile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>复制</span>
+            </button>
+          </div>
+          <pre><code>winget install --id yorukot.superfile</code></pre>
+        </div>
+      </div>
+
+      <div class="subpanel" id="sub-scoop" hidden>
+        <div class="code">
+          <div class="code-bar">
+            <span class="lang">shell · <a href="https://scoop.sh/" target="_blank" rel="noopener" style="color:var(--dim)">scoop.sh</a></span>
+            <button class="copy" data-copy="scoop install superfile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>复制</span>
+            </button>
+          </div>
+          <pre><code>scoop install superfile</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="install-more reveal">
+      <p>需要其他安装方式？</p>
+      <a class="btn btn-ghost" href="https://superfile.dev/getting-started/installation/" target="_blank" rel="noopener">点击此处查看更多安装方式 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 构建 ================= -->
+<section class="sec" id="build">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-tag">03 / BUILD</div>
+      <h2 class="sec-title">构建</h2>
+      <p class="sec-desc">你可以按照以下步骤自行构建源代码。</p>
+    </div>
+
+    <div class="build-grid">
+      <aside class="req-card reveal">
+        <h4>// 环境要求</h4>
+        <div class="req-item">
+          <div class="req-ico">Go</div>
+          <div>
+            <b><a href="https://go.dev/doc/install" target="_blank" rel="noopener" style="color:var(--text)">golang</a></b>
+            <small>构建 superfile 所需的唯一依赖</small>
+          </div>
+        </div>
+      </aside>
+
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-no">1</div>
+          <div class="step-body">
+            <p><b>克隆本仓库</b> —— 使用以下命令下载源代码：</p>
+            <div class="code">
+              <div class="code-bar">
+                <span class="lang">bash</span>
+                <button class="copy" data-copy="git clone https://github.com/yorukot/superfile.git --depth=1">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>复制</span>
+                </button>
+              </div>
+              <pre><code>git clone https://github.com/yorukot/superfile.git --depth=1</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-no">2</div>
+          <div class="step-body">
+            <p><b>进入下载的目录：</b></p>
+            <div class="code">
+              <div class="code-bar">
+                <span class="lang">bash</span>
+                <button class="copy" data-copy="cd superfile">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>复制</span>
+                </button>
+              </div>
+              <pre><code><span class="fn">cd</span> superfile</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-no">3</div>
+          <div class="step-body">
+            <p><b>针对 macOS / Linux</b> —— 运行 <code style="font-family:var(--mono);color:var(--cyan)">build.sh</code> 文件：</p>
+            <div class="code">
+              <div class="code-bar">
+                <span class="lang">bash</span>
+                <button class="copy" data-copy="./build.sh">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>复制</span>
+                </button>
+              </div>
+              <pre><code>./build.sh</code></pre>
+            </div>
+            <p style="margin-top:14px"><b>将二进制文件添加到你的 $PATH 中</b>，例如放到 <code style="font-family:var(--mono);color:var(--cyan)">/usr/local/bin</code>：</p>
+            <div class="code">
+              <div class="code-bar">
+                <span class="lang">bash</span>
+                <button class="copy" data-copy="sudo mv ./bin/spf /usr/local/bin">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>复制</span>
+                </button>
+              </div>
+              <pre><code>sudo mv ./bin/spf /usr/local/bin</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-no">4</div>
+          <div class="step-body">
+            <p><b>针对 Windows</b> —— 使用 go build 编译：</p>
+            <div class="code">
+              <div class="code-bar">
+                <span class="lang">bash</span>
+                <button class="copy" data-copy="go build -o bin/spf.exe">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>复制</span>
+                </button>
+              </div>
+              <pre><code>go build -o bin/spf.exe</code></pre>
+            </div>
+            <p style="margin-top:14px">编辑系统环境变量，将 superfile 仓库的 <code style="font-family:var(--mono);color:var(--cyan)">bin</code> 目录添加到你的 <b>PATH</b> 中。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 启动 ================= -->
+<section class="sec" id="launch">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-tag">04 / LAUNCH</div>
+      <h2 class="sec-title">启动 superfile</h2>
+      <p class="sec-desc">安装完成后，在任意目录输入三个字母，即刻进入全新的文件管理体验。</p>
+    </div>
+    <div class="launch reveal">
+      <div class="big"><span class="p">$</span> spf<span class="caret" aria-hidden="true"></span></div>
+      <p>一个命令，启动你的终端文件管理器</p>
+    </div>
+
+    <div class="sys-row">
+      <div class="sys ok reveal">
+        <div class="os-name"><span class="glyph" aria-hidden="true">🐧</span> Linux</div>
+        <span class="st">✓ 完全支持</span>
+      </div>
+      <div class="sys ok reveal" style="transition-delay:.08s">
+        <div class="os-name"><span class="glyph" aria-hidden="true"></span> macOS</div>
+        <span class="st">✓ 完全支持</span>
+      </div>
+      <div class="sys warn reveal" style="transition-delay:.16s">
+        <div class="os-name"><span class="glyph" aria-hidden="true">⊞</span> Windows</div>
+        <span class="st">◐ 尚未完全支持</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 资源 ================= -->
+<section class="sec" id="resources">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-tag">05 / RESOURCES</div>
+      <h2 class="sec-title">教程与资源</h2>
+      <p class="sec-desc">从入门教程到主题定制，这里有你需要的全部资料。</p>
+    </div>
+
+    <div class="res-grid">
+      <a class="res w3 reveal" href="https://superfile.dev/getting-started/tutorial/" target="_blank" rel="noopener">
+        <span class="idx">~/docs/tutorial</span>
+        <h3><span class="glyph" aria-hidden="true">▸</span>教程</h3>
+        <p>安装 superfile 后，点击此处简要了解如何使用 superfile，快速上手全部核心功能。</p>
+        <span class="go">开始学习 <i>→</i></span>
+      </a>
+
+      <a class="res w3 reveal" style="transition-delay:.08s" href="https://superfile.dev/list/plugin-list/" target="_blank" rel="noopener">
+        <span class="idx">~/docs/plugin-list</span>
+        <h3><span class="glyph" aria-hidden="true">▸</span>插件</h3>
+        <p>通过插件系统扩展 superfile 的能力，点击查看插件 Wiki，发现社区构建的实用扩展。</p>
+        <span class="go">查看插件 Wiki <i>→</i></span>
+      </a>
+
+      <a class="res w2 reveal" href="https://superfile.dev/configure/custom-theme/" target="_blank" rel="noopener">
+        <span class="idx">~/config/theme</span>
+        <h3><span class="glyph" aria-hidden="true">▸</span>主题</h3>
+        <p>打造属于你的终端美学，点击查看主题 Wiki，自定义配色与外观。</p>
+        <span class="go">查看主题 Wiki <i>→</i></span>
+      </a>
+
+      <div class="res w4 reveal" style="transition-delay:.08s" id="hotkeys">
+        <span class="idx">~/config/hotkeys</span>
+        <h3><span class="glyph" aria-hidden="true">▸</span>快捷键</h3>
+        <p>掌握快捷键，让文件操作快人一步。完整的按键映射与自定义说明尽在快捷键 Wiki。</p>
+        <div class="warn-box">
+          <div class="w-ico" aria-hidden="true">!</div>
+          <div>
+            <p>如果你是 <b>vim / nvim</b> 用户，请将默认快捷键配置改为 vim 版本！</p>
+            <small>使用 vim 风格按键习惯的用户请务必注意此项配置。</small>
+          </div>
+        </div>
+        <a class="go" href="https://superfile.dev/configure/custom-hotkeys/" target="_blank" rel="noopener" style="margin-top:6px">点击此处查看快捷键 Wiki <i>→</i></a>
+      </div>
+
+      <div class="res w3 reveal">
+        <span class="idx">~/docs/notes</span>
+        <h3><span class="glyph" aria-hidden="true">▸</span>说明</h3>
+        <p>
+          我们提供了自动更新功能，会从 GitHub 获取 superfile 的最新发布版本
+          （如果距上次版本检查已超过 24 小时），并在有可用更新时向用户提示。
+        </p>
+        <p>
+          你可以在 superfile 配置中将 <code style="font-family:var(--mono);color:var(--cyan);font-size:13px">auto_check_update</code>
+          设为 <code style="font-family:var(--mono);color:var(--amber);font-size:13px">false</code> 来关闭此功能。
+        </p>
+        <a class="go" href="https://superfile.dev/configure/superfile-config/" target="_blank" rel="noopener">点击此处查看配置 Wiki <i>→</i></a>
+      </div>
+
+      <a class="res w3 reveal" style="transition-delay:.08s" href="https://superfile.dev/troubleshooting/" target="_blank" rel="noopener">
+        <span class="idx">~/docs/troubleshooting</span>
+        <h3><span class="glyph" aria-hidden="true">▸</span>故障排查</h3>
+        <p>遇到问题不要慌，这里汇集了常见问题与解决方法，帮你快速定位并修复异常。</p>
+        <span class="go">点击此处查看常见问题解决方法 <i>→</i></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 卸载 ================= -->
+<section class="sec" id="uninstall">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-tag">06 / UNINSTALL</div>
+      <h2 class="sec-title">卸载</h2>
+      <p class="sec-desc">如果有一天你需要离开，一条命令即可干净卸载。</p>
+    </div>
+
+    <div class="un-grid">
+      <div class="reveal">
+        <p style="font-family:var(--mono);font-size:13.5px;color:var(--cyan);margin-bottom:12px"># macOS 和 Linux</p>
+        <div class="code">
+          <div class="code-bar">
+            <span class="lang">bash</span>
+            <button class="copy" data-copy='bash -c "$(curl -sLo- https://superfile.dev/uninstall.sh)"'>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>复制</span>
+            </button>
+          </div>
+          <pre><code>bash -c <span class="str">"$(curl -sLo- https://superfile.dev/uninstall.sh)"</span></code></pre>
+        </div>
+        <p class="note">如果你想查看脚本内容，请参见
+          <a href="https://github.com/yorukot/superfile/blob/main/website/public/uninstall.sh" target="_blank" rel="noopener">uninstall.sh</a>
+        </p>
+      </div>
+
+      <div class="reveal" style="transition-delay:.08s">
+        <p style="font-family:var(--mono);font-size:13.5px;color:var(--cyan);margin-bottom:12px"># Windows</p>
+        <div class="code">
+          <div class="code-bar">
+            <span class="lang">powershell</span>
+            <button class="copy" data-copy="powershell -ExecutionPolicy Bypass -Command &quot;Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://superfile.dev/uninstall.ps1'))&quot;">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>复制</span>
+            </button>
+          </div>
+          <pre><code>powershell -ExecutionPolicy Bypass -Command <span class="str">"Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://superfile.dev/uninstall.ps1'))"</span></code></pre>
+        </div>
+        <p class="note">要在 Windows 上卸载 superfile，请使用此 PowerShell 脚本。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= 页脚 ================= -->
+<footer>
+  <div class="foot-bar">
+    <div class="foot-inner">
+      <span>~$ superfile · 由社区支持</span>
+      <div class="right">
+        <a href="https://github.com/yorukot/superfile" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://superfile.dev/getting-started/installation/" target="_blank" rel="noopener">安装文档</a>
+        <a href="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 滚动显现 ---------- */
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduced) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(function(el){ io.observe(el); });
+  } else {
+    reveals.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ---------- 导航高亮 ---------- */
+  var sections = ['demo','install','build','launch','resources','uninstall'];
+  var navMap = {};
+  document.querySelectorAll('.nav-links a').forEach(function(a){
+    navMap[a.getAttribute('href').slice(1)] = a;
+  });
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) {
+        Object.keys(navMap).forEach(function(k){ navMap[k].classList.remove('active'); });
+        var link = navMap[e.target.id];
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-38% 0px -55% 0px' });
+  sections.forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) spy.observe(el);
+  });
+
+  /* ---------- 移动端菜单 ---------- */
+  var burger = document.getElementById('burger');
+  var navLinks = document.getElementById('navLinks');
+  burger.addEventListener('click', function(){
+    var open = navLinks.classList.toggle('open');
+    burger.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', open);
+  });
+  navLinks.addEventListener('click', function(e){
+    if (e.target.tagName === 'A') {
+      navLinks.classList.remove('open');
+      burger.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  /* ---------- 复制按钮 ---------- */
+  function fallbackCopy(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var text = btn.getAttribute('data-copy');
+      var label = btn.querySelector('span');
+      var done = function(){
+        btn.classList.add('done');
+        if (label) { var old = label.textContent; label.textContent = '已复制 ✓';
+          setTimeout(function(){ label.textContent = old; btn.classList.remove('done'); }, 1600); }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+      } else { fallbackCopy(text, done); }
+    });
+  });
+
+  /* ---------- 安装选项卡 ---------- */
+  document.querySelectorAll('.tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(function(t){
+        t.classList.remove('active'); t.setAttribute('aria-selected','false');
+      });
+      tab.classList.add('active'); tab.setAttribute('aria-selected','true');
+      document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+      var panel = document.getElementById('tab-' + tab.getAttribute('data-tab'));
+      if (panel) panel.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.subtab').forEach(function(st){
+    st.addEventListener('click', function(){
+      document.querySelectorAll('.subtab').forEach(function(t){ t.classList.remove('active'); });
+      st.classList.add('active');
+      document.querySelectorAll('.subpanel').forEach(function(p){ p.hidden = true; });
+      var sp = document.getElementById('sub-' + st.getAttribute('data-subtab'));
+      if (sp) sp.hidden = false;
+    });
+  });
+
+  /* ---------- 资源卡片聚光 ---------- */
+  document.querySelectorAll('.res').forEach(function(card){
+    card.addEventListener('pointermove', function(e){
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+  });
+
+  /* ---------- 终端打字动画 ---------- */
+  var termBody = document.getElementById('termBody');
+  var lines = [
+    { html: '<span class="p">$</span> spf', type: true },
+    { html: '<span class="d">┌ superfile · 终端文件管理器 ────────┐</span>', type: false },
+    { html: '<span class="c"> ~</span> <span class="d">主目录</span>', type: false },
+    { html: '<span class="ok"> ▸ documents</span>     <span class="d">drwxr-xr-x  4.0K</span>', type: false },
+    { html: '<span class="ok"> ▸ projects</span>      <span class="d">drwxr-xr-x  4.0K</span>', type: false },
+    { html: '   <span class="a">superfile</span>     <span class="d">-rw-r--r--  8.2K</span>', type: false },
+    { html: '<span class="d">└────────────────────────────────────┘</span>', type: false },
+    { html: '<span class="p">›</span> <span class="c">j</span> 下移 · <span class="c">k</span> 上移 · <span class="c">l</span> 进入 · <span class="c">h</span> 返回', type: false },
+    { html: '<span class="p">$</span> <span class="tcaret"></span>', type: false }
+  ];
+
+  function startTerm(){
+    if (!termBody || termBody.dataset.started) return;
+    termBody.dataset.started = '1';
+    termBody.hidden = false;
+    if (reduced) {
+      termBody.innerHTML = lines.map(function(l){ return '<div>' + l.html + '</div>'; }).join('');
+      return;
+    }
+    var li = 0;
+    function typeLine(){
+      if (li >= lines.length) {
+        setTimeout(function(){ termBody.innerHTML = ''; li = 0; typeLine(); }, 4200);
+        return;
+      }
+      var line = lines[li];
+      var row = document.createElement('div');
+      termBody.appendChild(row);
+      if (!line.type) {
+        row.innerHTML = line.html;
+        li++;
+        setTimeout(typeLine, 130);
+      } else {
+        var plain = line.html.replace(/<[^>]+>/g, '');
+        var ci = 0;
+        var prefix = '<span class="p">$</span> ';
+        (function step(){
+          if (ci <= plain.replace('$ ','').length) {
+            row.innerHTML = prefix + plain.slice(2, 2 + ci) + '<span class="tcaret"></span>';
+            ci++;
+            setTimeout(step, 85);
+          } else {
+            row.innerHTML = line.html;
+            li++;
+            setTimeout(typeLine, 260);
+          }
+        })();
+      }
+    }
+    typeLine();
+  }
+
+  /* ---------- 外部资源统一降级（真实资源优先，断网时回退文字版） ---------- */
+  document.querySelectorAll('img[data-fb]').forEach(function(img){
+    var fb = img.nextElementSibling;
+    var showFb = function(){
+      img.style.display = 'none';
+      if (fb) fb.hidden = false;
+      if (fb && fb.id === 'termBody') startTerm();
+    };
+    var hideFb = function(){
+      img.style.display = '';
+      if (fb) fb.hidden = true;
+    };
+    img.addEventListener('error', showFb);
+    img.addEventListener('load', hideFb);
+    if (!('IntersectionObserver' in window)) {
+      setTimeout(function(){ if (!img.complete || !img.naturalWidth) showFb(); }, 7000);
+      return;
+    }
+    var io2 = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (!e.isIntersecting) return;
+        io2.unobserve(img);
+        setTimeout(function(){ if (!img.complete || !img.naturalWidth) showFb(); }, 7000);
+      });
+    }, { rootMargin: '120px' });
+    io2.observe(img);
+  });
+})();
+</script>
+</body>
+</html>
