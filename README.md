@@ -13,15 +13,15 @@
 <div align="center">
 <br>
 <picture>
-  <source width="300" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/website/src/assets/superfile-night.svg" />
-  <source width="300" media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/website/src/assets/superfile-day.svg" />
-  <img alt="superfile LOGO" src="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/website/src/assets/superfile-day.svg" />
+  <source width="300" media="(prefers-color-scheme: dark)" srcset="public/assets/superfile-night.svg" />
+  <source width="300" media="(prefers-color-scheme: light)" srcset="public/assets/superfile-day.svg" />
+  <img alt="superfile LOGO" src="public/assets/superfile-day.svg" />
 </picture>
 <br><br>
 
-[![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/LICENSE) [![Discord Link](https://img.shields.io/discord/1338415256875307110?label=discord&logo=discord&logoColor=white)](https://discord.gg/YYtJ23Du7B) [![Release](https://img.shields.io/github/v/release/yorukot/superfile.svg?style=flat-square)](https://github.com/yorukot/superfile/releases/latest) ![Homebrew downloads](https://img.shields.io/homebrew/installs/dy/superfile?label=Homebrew) ![GitHub downloads](https://img.shields.io/github/downloads/yorukot/superfile/total?label=GitHub%20downloads%20assets%2Freleases) [![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/yorukot/superfile?utm_source=oss&utm_medium=github&utm_campaign=yorukot%2Fsuperfile&labelColor=171717&color=FF570A&&label=CodeRabbit+Reviews)](https://www.coderabbit.ai/)
+[![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/yorukot/superfile/blob/main/LICENSE) [![Discord Link](https://img.shields.io/discord/1338415256875307110?label=discord&logo=discord&logoColor=white)](https://discord.gg/YYtJ23Du7B) [![Release](https://img.shields.io/github/v/release/yorukot/superfile.svg?style=flat-square)](https://github.com/yorukot/superfile/releases/latest) ![Homebrew downloads](https://img.shields.io/homebrew/installs/dy/superfile?label=Homebrew) ![GitHub downloads](https://img.shields.io/github/downloads/yorukot/superfile/total?label=GitHub%20downloads%20assets%2Freleases) [![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/yorukot/superfile?utm_source=oss&utm_medium=github&utm_campaign=yorukot%2Fsuperfile&labelColor=171717&color=FF570A&&label=CodeRabbit+Reviews)](https://www.coderabbit.ai/)
 
-![](https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/website/src/assets/demo.png)
+![](public/assets/demo.png)
 
 </div>
 
@@ -29,7 +29,7 @@
 
 | 执行常用操作  |
 | -------------------------- |
-| ![](https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/asset/readme/demo.gif) |
+| ![](public/assets/demo.gif) |
 
 ## 目录
 
@@ -56,6 +56,9 @@
 - [卸载](#卸载)
   - [macOS 和 Linux](#macos-和-linux-1)
   - [Windows](#windows-1)
+  - [其他安装方式](#其他安装方式)
+- [站点构建](#站点构建)
+- [贡献](#贡献)
 - [致谢](#致谢)
   - [支持](#支持)
   - [核心维护者](#核心维护者)
@@ -176,7 +179,7 @@ spf
 
 ## 说明
 
-我们提供了自动更新功能，会从 GitHub 获取 superfile 的最新发布版本（如果距上次版本检查已超过 24 小时），并在有可用更新时向用户提示。
+我们提供了自动更新功能，会从 GitHub 获取 superfile 的最新发布版本（如果距上次版本检查已超过 24 小时），并在有可用版本时提示用户。
 
 你可以在 superfile 配置中将 `auto_check_update` 设为 false 来关闭此功能。[**点击此处查看配置 wiki**](https://superfile.dev/configure/superfile-config/)
 
@@ -194,6 +197,8 @@ bash -c "$(curl -sLo- https://superfile.dev/uninstall.sh)"
 
 如果你想查看脚本内容，请参见：[uninstall.sh](https://github.com/yorukot/superfile/blob/main/website/public/uninstall.sh)
 
+除了 `/usr/local/bin` 或 `~/.local/bin` 中的 `spf` 二进制文件，脚本还会删除配置与数据目录：`~/.config/superfile`、`~/.local/share/superfile` 与 `~/.local/state/superfile`（如果你在 Linux 或 macOS 上设置了 `$XDG_*_HOME`，则使用对应的位置），macOS 上还包括 `~/Library/Application Support/superfile`。
+
 ### Windows
 
 要在 Windows 上卸载 superfile，请使用此 powershell 脚本。
@@ -201,6 +206,29 @@ bash -c "$(curl -sLo- https://superfile.dev/uninstall.sh)"
 ```powershell
 powershell -ExecutionPolicy Bypass -Command "Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://superfile.dev/uninstall.ps1'))"
 ```
+
+该脚本不会删除配置与数据目录，如果你希望彻底清理，请手动删除 `%LOCALAPPDATA%\superfile`。
+
+### 其他安装方式
+
+如果你通过其他方式安装 superfile（例如使用包管理器），请在卸载前运行 `spf pl` 查看配置与数据目录的位置，然后自行删除。全部位置见[配置文件路径](https://superfile.dev/configure/config-file-path/)。
+
+## 站点构建
+
+本站使用 [Vite+](https://viteplus.dev) 构建，源码位于 `src/`，静态资源位于 `public/`，构建产物输出到 `dist/`，由 GitHub Pages 发布。
+
+```bash
+pnpm install
+pnpm dev      # 本地开发
+pnpm build    # 构建到 dist/
+pnpm preview  # 预览构建结果
+```
+
+## 贡献
+
+如果你想参与贡献，请阅读[贡献指南](https://github.com/yorukot/superfile/blob/main/CONTRIBUTING.md)
+
+[**点击此处查看更新日志**](https://superfile.dev/changelog)
 
 ## 致谢
 
@@ -246,5 +274,6 @@ powershell -ExecutionPolicy Bypass -Command "Invoke-Expression ((New-Object Syst
 
 <div align="center">
 
+## ༼ つ ◕_◕ ༽つ 请分享。
 
 </div>

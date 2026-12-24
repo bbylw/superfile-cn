@@ -7,18 +7,16 @@
 <meta name="theme-color" content="#0a0d12">
 <meta name="color-scheme" content="dark">
 <title>superfile — 现代化的终端文件管理器</title>
-<meta name="description" content="superfile 是一款由社区支持的现代化终端文件管理器，支持 Linux、macOS 与 Windows，提供主题、插件与丰富快捷键。">
+<meta name="description" content="superfile 是一款由社区支持的现代化终端文件管理器，多个面板并排、光标下的文件即时预览，支持 Linux、macOS 与 Windows。">
 <meta property="og:title" content="superfile — 现代化的终端文件管理器">
-<meta property="og:description" content="双栏布局、Vim 键位、主题与插件系统 —— superfile 将终端文件管理的体验推到新高度。">
+<meta property="og:description" content="多面板并排、实时预览、Vim 键位、主题与插件系统 —— superfile 将终端文件管理的体验推到新高度。">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/website/src/assets/demo.png">
+<meta property="og:image" content="https://superfile.ndjp.net/assets/demo.png">
 <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
-<link rel="icon" type="image/svg+xml" href="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/website/src/assets/superfile-night.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-<script src="main.js" defer></script>
+<link rel="icon" type="image/svg+xml" href="/assets/superfile-night.svg">
+<link rel="preload" href="/assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/styles.css">
+<script type="module" src="/src/main.js"></script>
 </head>
 <body>
 
@@ -36,7 +34,7 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="logo" href="#top">
-      <img class="logo-img" data-fb src="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/website/src/assets/superfile-night.svg" alt="superfile">
+      <img class="logo-img" data-fb src="/assets/superfile-night.svg" alt="superfile">
       <span class="fb" hidden><span class="prompt">~$</span> superfile<span class="cursor" aria-hidden="true"></span></span>
     </a>
     <nav aria-label="主导航">
@@ -75,8 +73,8 @@
         </h1>
         <p class="hero-sub"><span class="bar" aria-hidden="true"></span>现代化的终端文件管理器</p>
         <p class="hero-desc">
-          一款颜值与实力并存的终端文件管理器。支持 Linux、macOS 与 Windows，
-          提供主题定制、插件扩展与丰富的快捷键，让文件操作在指尖流畅如飞。
+          一款颜值与实力并存的终端文件管理器。多个面板并排查看不同目录，光标下的文件即时预览，
+          复制、移动、重命名与解压都能用直觉上手的按键完成。
         </p>
 
         <div class="hero-cmd">
@@ -95,34 +93,24 @@
           </a>
           <a class="btn btn-ghost" href="https://github.com/yorukot/superfile" target="_blank" rel="noopener">
             查看源码
-            <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>
           </a>
         </div>
 
-        <div class="badges" aria-label="项目徽章">
-          <a class="badge" href="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/LICENSE" target="_blank" rel="noopener">
-            <img data-fb src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License MIT">
-            <span class="fb badge-pill" hidden><span class="b-dot" style="background:var(--cyan);color:var(--cyan)"></span>License <b>MIT</b></span>
-          </a>
-          <a class="badge" href="https://discord.gg/YYtJ23Du7B" target="_blank" rel="noopener">
-            <img data-fb src="https://img.shields.io/discord/1338415256875307110?label=discord&logo=discord&logoColor=white" alt="Discord 社区">
-            <span class="fb badge-pill" hidden><span class="b-dot" style="background:#7289da;color:#7289da"></span>Discord <b>社区</b></span>
+        <div class="badges" aria-label="项目信息">
+          <a class="badge" href="https://github.com/yorukot/superfile/blob/main/LICENSE" target="_blank" rel="noopener">
+            <span class="badge-pill"><span class="b-dot" style="background:var(--cyan);color:var(--cyan)"></span>License <b>MIT</b></span>
           </a>
           <a class="badge" href="https://github.com/yorukot/superfile/releases/latest" target="_blank" rel="noopener">
-            <img data-fb src="https://img.shields.io/github/v/release/yorukot/superfile.svg?style=flat-square" alt="最新发布版本">
-            <span class="fb badge-pill" hidden><span class="b-dot" style="background:var(--green);color:var(--green)"></span>Release <b>最新版</b></span>
+            <span class="badge-pill"><span class="b-dot" style="background:var(--green);color:var(--green)"></span>Release <b>v1.6.1</b></span>
           </a>
-          <span class="badge">
-            <img data-fb src="https://img.shields.io/homebrew/installs/dy/superfile?label=Homebrew" alt="Homebrew 下载量">
-            <span class="fb badge-pill" hidden><span class="b-dot" style="background:var(--amber);color:var(--amber)"></span>Homebrew <b>热门下载</b></span>
-          </span>
-          <span class="badge">
-            <img data-fb src="https://img.shields.io/github/downloads/yorukot/superfile/total?label=GitHub%20downloads%20assets%2Freleases" alt="GitHub 下载量">
-            <span class="fb badge-pill" hidden><span class="b-dot" style="background:var(--red);color:var(--red)"></span>GitHub <b>海量下载</b></span>
-          </span>
+          <a class="badge" href="https://discord.gg/YYtJ23Du7B" target="_blank" rel="noopener">
+            <span class="badge-pill"><span class="b-dot" style="background:#7289da;color:#7289da"></span>Discord <b>社区</b></span>
+          </a>
+          <a class="badge" href="https://formulae.brew.sh/formula/superfile" target="_blank" rel="noopener">
+            <span class="badge-pill"><span class="b-dot" style="background:var(--amber);color:var(--amber)"></span>Homebrew <b>安装</b></span>
+          </a>
           <a class="badge" href="https://www.coderabbit.ai/" target="_blank" rel="noopener">
-            <img data-fb src="https://img.shields.io/coderabbit/prs/github/yorukot/superfile?utm_source=oss&amp;utm_medium=github&amp;utm_campaign=yorukot%2Fsuperfile&amp;labelColor=171717&amp;color=FF570A&amp;&amp;label=CodeRabbit+Reviews" alt="CodeRabbit PR Reviews">
-            <span class="fb badge-pill" hidden><span class="b-dot" style="background:#FF570A;color:#FF570A"></span>CodeRabbit <b>Reviews</b></span>
+            <span class="badge-pill"><span class="b-dot" style="background:#FF570A;color:#FF570A"></span>CodeRabbit <b>Reviews</b></span>
           </a>
         </div>
       </div>
@@ -140,7 +128,7 @@
               <span class="live">LIVE</span>
             </div>
             <div class="shot-wrap">
-              <img class="shot-img" data-fb src="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/website/src/assets/demo.png" alt="superfile 终端界面截图" decoding="async">
+              <img class="shot-img" data-fb src="/assets/demo.png" alt="superfile 终端界面截图" width="1921" height="1056" decoding="async">
               <div class="term-body" id="termBody" hidden></div>
             </div>
           </div>
@@ -163,14 +151,14 @@
     <div class="sec-head reveal">
       <div class="sec-tag">01 / FEATURES</div>
       <h2 class="sec-title">为高效而生，<span class="hl">为美学</span>而作</h2>
-      <p class="sec-desc">双栏布局、Vim 键位、主题与插件系统 —— superfile 将终端文件管理的体验推到新高度。</p>
+      <p class="sec-desc">多面板布局、即时预览、Vim 键位、主题与插件系统 —— superfile 将终端文件管理的体验推到新高度。</p>
     </div>
 
     <div class="bento">
       <div class="b-card b6 reveal">
         <span class="idx">~/layout</span>
-        <h3><span class="g" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M12 3v18"/></svg></span>双栏文件管理</h3>
-        <p>一目了然的双栏布局，浏览与操作互不干扰，多任务切换如行云流水。</p>
+        <h3><span class="g" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M12 3v18"/></svg></span>多面板文件管理</h3>
+        <p>面板可以随意增删、并排摆放，光标下的文件即时预览，浏览与操作互不干扰。</p>
         <div class="duo" aria-hidden="true">
           <div>
             <div class="head"><span class="ph">~</span> projects</div>
@@ -199,7 +187,7 @@
       <div class="b-card b3 reveal" style="transition-delay:.08s">
         <span class="idx">~/keys</span>
         <h3><span class="g" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 16.5h6"/></svg></span>Vim 快捷键</h3>
-        <p>纯正 Vim 键位，手不离键，一切操作尽在指尖。</p>
+        <p>纯正 Vim 键位，手不离键；所有快捷键都能自定义，改到顺手为止。</p>
         <div class="k-row">
           <span class="kg"><span class="k">h</span> <b>返回</b></span>
           <span class="kg"><span class="k">j</span> <b>下移</b></span>
@@ -239,7 +227,6 @@
           <span class="pg">trash</span>
           <a class="pg pg-more" href="https://superfile.dev/list/plugin-list/" target="_blank" rel="noopener">
             更多插件
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>
           </a>
         </div>
         <div class="plugin-note">即装即用 · 由社区持续维护</div>
@@ -297,7 +284,7 @@
         <span>superfile — 常用操作演示</span>
       </div>
       <div class="demo-media">
-        <img src="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/asset/readme/demo.gif" alt="superfile 执行常用操作的动态演示" loading="lazy" decoding="async">
+        <img src="/assets/demo.gif" alt="superfile 执行常用操作的动态演示" loading="lazy" decoding="async">
       </div>
     </div>
     <div class="kbd-hint reveal">
@@ -327,19 +314,70 @@
 
     <!-- macOS / Linux -->
     <div class="tab-panel active reveal" id="tab-unix" role="tabpanel" aria-labelledby="tab-btn-unix">
-      <div class="code">
-        <div class="code-bar">
-          <span class="lang">bash</span>
-          <button class="copy" data-copy='bash -c "$(curl -sLo- https://superfile.dev/install.sh)"'>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span>复制</span>
-          </button>
-        </div>
-        <pre><code>bash -c <span class="str">"$(curl -sLo- https://superfile.dev/install.sh)"</span></code></pre>
+      <div class="subtabs" role="tablist" aria-label="macOS 和 Linux 安装方式">
+        <button class="subtab active" role="tab" id="subtab-btn-unix-sh" aria-selected="true" aria-controls="sub-unix-sh" data-subtab="unix-sh">安装脚本</button>
+        <button class="subtab" role="tab" id="subtab-btn-unix-brew" aria-selected="false" aria-controls="sub-unix-brew" data-subtab="unix-brew">Homebrew</button>
+        <button class="subtab" role="tab" id="subtab-btn-unix-arch" aria-selected="false" aria-controls="sub-unix-arch" data-subtab="unix-arch">Arch Linux</button>
+        <button class="subtab" role="tab" id="subtab-btn-unix-nix" aria-selected="false" aria-controls="sub-unix-nix" data-subtab="unix-nix">Nix</button>
       </div>
-      <p class="note">如果你想查看脚本内容，请参见
-        <a href="https://github.com/yorukot/superfile/blob/main/website/public/install.sh" target="_blank" rel="noopener">install.sh</a>
-      </p>
+
+      <div class="subpanel" id="sub-unix-sh" role="tabpanel" aria-labelledby="subtab-btn-unix-sh">
+        <div class="code">
+          <div class="code-bar">
+            <span class="lang">bash</span>
+            <button class="copy" data-copy='bash -c "$(curl -sLo- https://superfile.dev/install.sh)"'>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>复制</span>
+            </button>
+          </div>
+          <pre><code>bash -c <span class="str">"$(curl -sLo- https://superfile.dev/install.sh)"</span></code></pre>
+        </div>
+        <p class="note">如果你想查看脚本内容，请参见
+          <a href="https://github.com/yorukot/superfile/blob/main/website/public/install.sh" target="_blank" rel="noopener">install.sh</a>
+        </p>
+      </div>
+
+      <div class="subpanel" id="sub-unix-brew" role="tabpanel" aria-labelledby="subtab-btn-unix-brew" hidden>
+        <div class="code">
+          <div class="code-bar">
+            <span class="lang">shell · <a href="https://formulae.brew.sh/formula/superfile" target="_blank" rel="noopener" style="color:var(--dim)">homebrew</a></span>
+            <button class="copy" data-copy="brew install superfile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>复制</span>
+            </button>
+          </div>
+          <pre><code>brew install superfile</code></pre>
+        </div>
+        <p class="note">已收录于 Homebrew 官方仓库，macOS 与 Linux 上的 Homebrew 均可安装。</p>
+      </div>
+
+      <div class="subpanel" id="sub-unix-arch" role="tabpanel" aria-labelledby="subtab-btn-unix-arch" hidden>
+        <div class="code">
+          <div class="code-bar">
+            <span class="lang">shell · <a href="https://archlinux.org/packages/extra/x86_64/superfile/" target="_blank" rel="noopener" style="color:var(--dim)">archlinux</a></span>
+            <button class="copy" data-copy="sudo pacman -S superfile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>复制</span>
+            </button>
+          </div>
+          <pre><code>sudo pacman -S superfile</code></pre>
+        </div>
+        <p class="note">Arch Linux 官方仓库直接提供，无需额外的第三方源。</p>
+      </div>
+
+      <div class="subpanel" id="sub-unix-nix" role="tabpanel" aria-labelledby="subtab-btn-unix-nix" hidden>
+        <div class="code">
+          <div class="code-bar">
+            <span class="lang">shell · <a href="https://github.com/yorukot/superfile/blob/main/flake.nix" target="_blank" rel="noopener" style="color:var(--dim)">flake.nix</a></span>
+            <button class="copy" data-copy="nix profile install github:yorukot/superfile#superfile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>复制</span>
+            </button>
+          </div>
+          <pre><code>nix profile install github:yorukot/superfile#superfile</code></pre>
+        </div>
+        <p class="note">仓库自带 flake，NixOS 与任意安装了 Nix 的系统都可以直接安装。</p>
+      </div>
     </div>
 
     <!-- Windows -->
@@ -395,9 +433,7 @@
 
     <div class="install-more reveal">
       <p>需要其他安装方式？</p>
-      <a class="btn btn-ghost" href="https://superfile.dev/getting-started/installation/" target="_blank" rel="noopener">点击此处查看更多安装方式
-        <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>
-      </a>
+      <a class="btn btn-ghost" href="https://superfile.dev/getting-started/installation/" target="_blank" rel="noopener">点击此处查看更多安装方式</a>
     </div>
   </div>
 </section>
@@ -593,14 +629,14 @@
         <span class="idx">~/docs/tutorial</span>
         <h3><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span>教程</h3>
         <p>安装 superfile 后，点击此处简要了解如何使用 superfile，快速上手全部核心功能。</p>
-        <span class="go">开始学习 <i>→</i></span>
+        <span class="go">开始学习</span>
       </a>
 
       <a class="res w3 reveal" style="transition-delay:.08s" href="https://superfile.dev/list/plugin-list/" target="_blank" rel="noopener">
         <span class="idx">~/docs/plugin-list</span>
         <h3><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="14" y="3" width="7" height="7" rx="1"/><path d="M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3"/></svg></span>插件</h3>
         <p>通过插件系统扩展 superfile 的能力，点击查看插件 Wiki，发现社区构建的实用扩展。</p>
-        <span class="go">查看插件 Wiki <i>→</i></span>
+        <span class="go">查看插件 Wiki</span>
       </a>
 
       <div class="res w3 reveal" id="hotkeys">
@@ -616,7 +652,7 @@
             <small>使用 vim 风格按键习惯的用户请务必注意此项配置。</small>
           </div>
         </div>
-        <a class="go" href="https://superfile.dev/configure/custom-hotkeys/" target="_blank" rel="noopener" style="margin-top:6px">点击此处查看快捷键 Wiki <i>→</i></a>
+        <a class="go" href="https://superfile.dev/configure/custom-hotkeys/" target="_blank" rel="noopener" style="margin-top:6px">点击此处查看快捷键 Wiki</a>
       </div>
 
       <div class="res w3 reveal" style="transition-delay:.08s">
@@ -630,21 +666,35 @@
           你可以在 superfile 配置中将 <code style="font-family:var(--mono);color:var(--cyan);font-size:13px">auto_check_update</code>
           设为 <code style="font-family:var(--mono);color:var(--amber);font-size:13px">false</code> 来关闭此功能。
         </p>
-        <a class="go" href="https://superfile.dev/configure/superfile-config/" target="_blank" rel="noopener">点击此处查看配置 Wiki <i>→</i></a>
+        <a class="go" href="https://superfile.dev/configure/superfile-config/" target="_blank" rel="noopener">点击此处查看配置 Wiki</a>
       </div>
 
       <a class="res w3 reveal" href="https://superfile.dev/configure/custom-theme/" target="_blank" rel="noopener">
         <span class="idx">~/config/theme</span>
         <h3><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12.5" r="1" fill="currentColor" stroke="none"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></svg></span>主题</h3>
         <p>打造属于你的终端美学，点击查看主题 Wiki，自定义配色与外观。</p>
-        <span class="go">查看主题 Wiki <i>→</i></span>
+        <span class="go">查看主题 Wiki</span>
       </a>
 
       <a class="res w3 reveal" style="transition-delay:.08s" href="https://superfile.dev/troubleshooting/" target="_blank" rel="noopener">
         <span class="idx">~/docs/troubleshooting</span>
         <h3><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>故障排查</h3>
         <p>遇到问题不要慌，这里汇集了常见问题与解决方法，帮你快速定位并修复异常。</p>
-        <span class="go">点击此处查看常见问题解决方法 <i>→</i></span>
+        <span class="go">查看常见问题解决方法</span>
+      </a>
+
+      <a class="res w3 reveal" style="transition-delay:.16s" href="https://superfile.dev/changelog" target="_blank" rel="noopener">
+        <span class="idx">~/docs/changelog</span>
+        <h3><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></span>更新日志</h3>
+        <p>每个版本的更新、修复与优化都记录在这里，当前最新版本为 v1.6.1。</p>
+        <span class="go">查看更新日志</span>
+      </a>
+
+      <a class="res w3 reveal" href="https://github.com/yorukot/superfile/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">
+        <span class="idx">~/CONTRIBUTING.md</span>
+        <h3><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="8" r="2.6"/><path d="M6 8.6v6.8"/><path d="M18 10.6c0 3.4-4 3.2-6 4.2-2 1-2 2-2 3.2"/></svg></span>贡献指南</h3>
+        <p>从提交 issue、改进文档到贡献代码，这里说明参与 superfile 的方式与代码结构。</p>
+        <span class="go">查看贡献指南</span>
       </a>
     </div>
   </div>
@@ -675,6 +725,7 @@
         <p class="note">如果你想查看脚本内容，请参见
           <a href="https://github.com/yorukot/superfile/blob/main/website/public/uninstall.sh" target="_blank" rel="noopener">uninstall.sh</a>
         </p>
+        <p class="note">除了 <code style="font-family:var(--mono);color:var(--cyan)">/usr/local/bin</code> 或 <code style="font-family:var(--mono);color:var(--cyan)">~/.local/bin</code> 中的 spf 二进制文件，脚本还会删除配置与数据目录：<code style="font-family:var(--mono);color:var(--cyan)">~/.config/superfile</code>、<code style="font-family:var(--mono);color:var(--cyan)">~/.local/share/superfile</code> 与 <code style="font-family:var(--mono);color:var(--cyan)">~/.local/state/superfile</code>；如果你设置过 <code style="font-family:var(--mono);color:var(--cyan)">$XDG_*_HOME</code>，则使用对应的位置，macOS 上还包括 <code style="font-family:var(--mono);color:var(--cyan)">~/Library/Application Support/superfile</code>。</p>
       </div>
 
       <div class="reveal" style="transition-delay:.08s">
@@ -689,9 +740,11 @@
           </div>
           <pre><code>powershell -ExecutionPolicy Bypass -Command <span class="str">"Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://superfile.dev/uninstall.ps1'))"</span></code></pre>
         </div>
-        <p class="note">要在 Windows 上卸载 superfile，请使用此 PowerShell 脚本。</p>
+        <p class="note">要在 Windows 上卸载 superfile，请使用此 PowerShell 脚本；脚本不会删除配置与数据目录，如需彻底清理，请手动删除 <code style="font-family:var(--mono);color:var(--cyan)">%LOCALAPPDATA%\superfile</code>。</p>
       </div>
     </div>
+
+    <p class="note reveal">如果你通过包管理器等其他方式安装，可以先运行 <code style="font-family:var(--mono);color:var(--cyan)">spf pl</code> 查看配置与数据目录的位置，再自行删除。</p>
   </div>
 </section>
 
@@ -702,7 +755,7 @@
   <div class="foot-main">
     <div class="f-brand">
       <a class="logo" href="#top">
-        <img class="logo-img" data-fb src="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/website/src/assets/superfile-night.svg" alt="superfile">
+        <img class="logo-img" data-fb src="/assets/superfile-night.svg" alt="superfile">
         <span class="fb" hidden><span class="prompt">~$</span> superfile<span class="cursor" aria-hidden="true"></span></span>
       </a>
       <p>由社区支持的现代化终端文件管理器，让文件操作在终端中优雅高效。</p>
@@ -722,6 +775,7 @@
         <li><a href="https://superfile.dev/getting-started/tutorial/" target="_blank" rel="noopener">教程</a></li>
         <li><a href="https://superfile.dev/list/plugin-list/" target="_blank" rel="noopener">插件</a></li>
         <li><a href="https://superfile.dev/configure/custom-theme/" target="_blank" rel="noopener">主题</a></li>
+        <li><a href="https://superfile.dev/changelog" target="_blank" rel="noopener">更新日志</a></li>
         <li><a href="https://superfile.dev/troubleshooting/" target="_blank" rel="noopener">故障排查</a></li>
       </ul>
     </div>
@@ -730,14 +784,15 @@
       <ul>
         <li><a href="https://github.com/yorukot/superfile" target="_blank" rel="noopener">GitHub</a></li>
         <li><a href="https://discord.gg/YYtJ23Du7B" target="_blank" rel="noopener">Discord</a></li>
-        <li><a href="https://raw.githubusercontent.com/yorukot/superfile/refs/heads/main/LICENSE" target="_blank" rel="noopener">MIT License</a></li>
+        <li><a href="https://github.com/yorukot/superfile/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">贡献指南</a></li>
+        <li><a href="https://github.com/yorukot/superfile/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></li>
         <li><a href="https://superfile.dev/getting-started/installation/" target="_blank" rel="noopener">安装文档</a></li>
       </ul>
     </div>
   </div>
   <div class="foot-bar">
     <div class="foot-inner">
-      <span>~$ superfile · 由社区支持</span>
+      <span>~$ superfile v1.6.1 · 由社区支持</span>
       <div class="right">
         <span>用 Go 构建</span>
         <span>MIT License</span>

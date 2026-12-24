@@ -179,7 +179,9 @@
     if (panel) panel.classList.add('active');
   });
   wireTabs('.subtabs', '.subtab', function(tab){
-    document.querySelectorAll('.subpanel').forEach(function(p){ p.hidden = true; });
+    var group = tab.closest('.subtabs');
+    var scope = (group && group.parentElement) || document;
+    scope.querySelectorAll('.subpanel').forEach(function(p){ p.hidden = true; });
     var sp = document.getElementById('sub-' + tab.getAttribute('data-subtab'));
     if (sp) sp.hidden = false;
   });
